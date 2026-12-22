@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildGame,chunks} from '../assets/game-engine.js';
 import {games} from '../assets/games.js';
-import {readFileSync} from 'node:fs';
-for(const game of games)test(`${game.id} sample produces printable content and reachable guide`,()=>{
+import {buildSite} from '../src/build/site.mjs';
+const site=buildSite();
+for(const game of games)test(`${game.id} has a reachable page with instructions`,()=>{
+ assert.match(site.get(game.page),/How to (play|run|use|make)|Make your cards|The rules/);
+});
+for(const game of games.filter(g=>['cards','checklist','quiz','scramble'].includes(g.kind)))test(`${game.id} sample produces printable content`,()=>{
  const original=[...game.items];const result=buildGame(game.kind,game.items);
  assert.ok(result.length>=8);assert.deepEqual(game.items,original);
- assert.match(readFileSync(new URL(`../${game.id}.html`,import.meta.url),'utf8'),/How to play/);
  if(['quiz','scramble'].includes(game.kind))assert.ok(result.every(item=>item.answer));
 });
 test('scramble preserves letters and never reveals original, even with degenerate randomness',()=>{

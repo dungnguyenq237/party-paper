@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {languages,resolveLanguage,buildTranslator} from '../assets/i18n.js';
+import {interfaceStrings,isNeutral} from '../scripts/interface-strings.mjs';
 const read=code=>JSON.parse(readFileSync(new URL(`../assets/i18n/${code}.json`,import.meta.url)));
 const tokens=text=>(text.match(/\{\w+\}/g)||[]).sort();
 test('language registry preserves all 38 distinct Ethnologue varieties and RTL metadata',()=>{
@@ -31,10 +32,30 @@ test('AdSense remains verified and inactive; user output is excluded from transl
 });
 
 test('runtime interpolation preserves user values and handles dynamic counts',()=>{
- const render=buildTranslator({a:'Cue {number}: {value}',b:'cues',c:'Ends',d:'Card {number} of {count} · Five in a row wins!'}, {a:'Dòng {number}: {value}',b:'phụ đề',c:'Kết thúc',d:'Thẻ {number}/{count}'});
+ const render=buildTranslator({a:'Cue {number}: {value}',b:'{count} cues',c:'Ends {value}',d:'Card {number} of {count} · Five in a row wins!'}, {a:'Dòng {number}: {value}',b:'{count} phụ đề',c:'Kết thúc {value}',d:'Thẻ {number}/{count}'});
  assert.equal(render('Cue 2: <tag>$&'),'Dòng 2: <tag>$&');
  assert.equal(render('3 cues'),'3 phụ đề');
  assert.equal(render('Ends 00:00:03,000'),'Kết thúc 00:00:03,000');
  assert.equal(render('Card 2 of 4 · Five in a row wins!'),'Thẻ 2/4');
  assert.equal(render('Private user input'),'Private user input');
+});
+
+test('every interface string on every page is in the catalog, and nothing in the catalog is unused',()=>{
+ const used=interfaceStrings(),english=new Set(Object.values(read('en')));
+ assert.ok(used.size>400);
+ assert.deepEqual([...used].filter(([text])=>!english.has(text)),[],'missing from en.json');
+ assert.deepEqual([...english].filter(text=>!used.has(text)),[],'unused in en.json');
+});
+test('no locale quietly ships English sentences',()=>{
+ const source=read('en');
+ // Nigerian Pidgin shares vocabulary with English, so short labels may match. Sentences may not.
+ for(const {code} of languages.filter(l=>l.code!=='en')){
+  const target=read(code),same=Object.keys(source).filter(k=>target[k]===source[k]&&!isNeutral(source[k])&&source[k].split(' ').length>(code==='pcm'?12:3));
+  assert.deepEqual(same.map(k=>source[k]),[],code);
+ }
+});
+test('specific patterns win over general ones, and numbers never capture prose',()=>{
+ const render=buildTranslator({a:'Score: {score}',b:'Score: {score} of {count}',c:'{count} games',d:'{number} of {count}'},{a:'A{score}',b:'B{score}/{count}',c:'{count} g',d:'{number}/{count}'});
+ assert.equal(render('Score: 3 of 5'),'B3/5');assert.equal(render('Score: 3'),'A3');assert.equal(render('20 games'),'20 g');
+ assert.equal(render('Related games'),'Related games');assert.equal(render('Number of guests'),'Number of guests');
 });
