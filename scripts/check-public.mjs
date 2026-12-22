@@ -1,5 +1,3 @@
-import { assertLegacyAssetBoundary, verifyPublicArtifact } from './public-artifact.mjs';
-
-assertLegacyAssetBoundary();
-verifyPublicArtifact();
-console.log('[check:public] Exact public allowlist and source bytes verified.');
+import { assertCommittedHome, assertLegacyAssetBoundary, verifyPublicArtifact } from './public-artifact.mjs';
+assertLegacyAssetBoundary(); assertCommittedHome();
+console.log(`[check:public] Verified ${verifyPublicArtifact().size} public files, byte for byte.`);

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, cpSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { publicFiles, assetFiles, buildPublicArtifact, verifyPublicArtifact, listFiles, repositoryRoot } from '../scripts/public-artifact.mjs';
+import { sourceFiles, assetFiles, expectedArtifact, siteMode, buildPublicArtifact, verifyPublicArtifact, listFiles, repositoryRoot } from '../scripts/public-artifact.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'party-public-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const file of publicFiles) {
+  for (const file of sourceFiles) {
     const dest = join(root, file);
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, readFileSync(join(repositoryRoot, file)));
@@ -27,7 +27,8 @@ test('static build emits only public files and removes stale output', t => {
   assert.equal(existsSync(join(out, 'stale-secret.txt')), false);
   assert.equal(existsSync(join(out, 'src')), false);
   assert.equal(assetFiles.filter(x => x.startsWith('assets/i18n/')).length, 38);
-  assert.equal(listFiles(out).length, publicFiles.length + 1);
+  assert.deepEqual(listFiles(out), [...expectedArtifact(root).keys()].sort());
+  for (const file of ['ads.txt', 'robots.txt', 'sitemap.xml', '404.html', 'games.html']) assert.ok(existsSync(join(out, file)), file);
 });
 
 test('legacy Render copy produces the identical allowlisted artifact', t => {
@@ -72,4 +73,14 @@ test('disabled ads remain disabled; missing publisher omits ads.txt', t => {
   config.enabled = true;
   writeFileSync(configPath, JSON.stringify(config));
   assert.throws(() => buildPublicArtifact({ root }), /Ads activation/);
+});
+
+test('preview builds are noindex without a sitemap; production builds are the opposite', t => {
+  const root = fixture(t);
+  const preview = expectedArtifact(root, siteMode({ SITE_ENV: 'preview' })), production = expectedArtifact(root, siteMode({}));
+  assert.equal(preview.has('sitemap.xml'), false); assert.equal(production.has('sitemap.xml'), true);
+  for (const [path, body] of preview) if (path.endsWith('.html')) assert.match(String(body), /name="robots" content="noindex, nofollow"/, path);
+  assert.match(String(production.get('index.html')), /name="robots" content="index, follow/);
+  assert.match(String(preview.get('404.html')), /<base href="\/party-paper\/">/);
+  assert.throws(() => siteMode({ SITE_BASE: '/"><script>' }), /Unsafe/);
 });

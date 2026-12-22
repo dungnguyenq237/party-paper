@@ -1,184 +1,48 @@
+// The game registry. Every interface, page and print sheet reads from this list.
+// kind: which renderer builds the sheets. friend: folder in assets/characters.
+const COUNT = (label, value, max) => ({ label, value, min: 1, max });
+const NEW = {
+  search: [['12', '12 × 12'], ['14', '14 × 14'], ['18', '18 × 18']], maze: [['10', 'Small'], ['16', 'Medium'], ['24', 'Large']], sudoku: [['4', '4 × 4'], ['6', '6 × 6'], ['9', '9 × 9']],
+  level: [['easy', 'Easy'], ['medium', 'Medium'], ['tricky', 'Tricky']]
+};
+const g = (id, name, kind, friend, facts, desc, label, format, title, items, extra = {}) => ({ id, name, kind, friend, page: (extra.slug ?? id) + '.html', ...facts, desc, label, format, title, items, ...extra });
+const facts = (age, players, time, level, type, setting, occasions) => ({ age, players, time, level, type, setting, occasions });
 export const games = [
-  {
-    "id": "charades",
-    "name": "Charades",
-    "kind": "cards",
-    "title": "Everyday adventures",
-    "items": [
-      "Missing the bus",
-      "Making a pizza",
-      "Walking a stubborn dog",
-      "Opening a surprise gift",
-      "Learning to skate",
-      "Putting up a tent",
-      "Taking a group selfie",
-      "Looking for lost keys",
-      "Carrying too many groceries",
-      "Flying a kite",
-      "Painting a wall",
-      "Trying to stay awake"
-    ],
-    "intro": "A low-preparation team game where one person acts and teammates guess. These everyday scenes work without celebrity knowledge or inside jokes.",
-    "group": "4–12 players · 15–25 minutes · two teams",
-    "rules": [
-      "Cut out the cards and fold the prompt inward. Put them in a bowl away from the guessing team.",
-      "Teams alternate actors. The actor draws one card and has 60 seconds to mime it without speech, writing or pointing to objects with the answer on them.",
-      "Award one point for a correct guess. Allow one pass per turn; a passed card goes to the bottom of the bowl.",
-      "Play the same number of turns for each team. If tied, let both teams share the win or play one extra turn each."
-    ],
-    "adapt": "For younger players, use simple actions such as brushing teeth. For players who prefer not to perform, offer a timekeeper or scorekeeper role. Never require physical contact.",
-    "tip": "Give the actor space and a clear view of the timer. Preview prompts before printing so none rely on a private story or make a guest uncomfortable.",
-    "format": "One action or scene per line. The generator lays out six cut-out cards per sheet."
-  },
-  {
-    "id": "drawing",
-    "name": "Drawing challenge",
-    "kind": "cards",
-    "title": "Sketch it together",
-    "items": [
-      "A cat in a spaceship",
-      "A bicycle made of flowers",
-      "A sleepy robot",
-      "A house on a cloud",
-      "A penguin at the beach",
-      "A birthday cake with legs",
-      "A dog running a bakery",
-      "A garden on the moon",
-      "A tiny dragon",
-      "An underwater library",
-      "A dancing pineapple",
-      "A tree with a door"
-    ],
-    "intro": "A drawing-and-guessing game built around playful combinations. Art skill is not the point: the fun comes from how differently people interpret a prompt.",
-    "group": "4–16 players · 20 minutes · teams of 2–4",
-    "rules": [
-      "Print and cut the prompt cards. Give each team scrap paper and a thick pen; keep the prompts hidden.",
-      "A drawer takes one card and has 90 seconds to draw. No letters, numbers, spoken clues or gestures.",
-      "Teammates can guess throughout the turn. Give one point when they identify the main idea; agree before play whether close wording counts.",
-      "Rotate the drawer every turn. Finish after each person has drawn once, using equal turns for all teams."
-    ],
-    "adapt": "For a cooperative version, remove the timer and let everyone help guess. Let players describe the picture instead of drawing if a motor or vision limitation makes the original format inaccessible.",
-    "tip": "Use larger paper for a big group. A single pen shared by all teams creates a bottleneck; prepare a drawing station for each team.",
-    "format": "One drawable idea per line. Print the cards, then supply blank paper separately."
-  },
-  {
-    "id": "scavenger",
-    "name": "Scavenger hunt",
-    "kind": "checklist",
-    "title": "Look closer: indoor hunt",
-    "items": [
-      "Something round",
-      "Something made of wood",
-      "An object with three colors",
-      "Something that makes a quiet sound",
-      "A pattern with stripes",
-      "Something you can recycle",
-      "An object older than a year",
-      "Something soft",
-      "An item with a handle",
-      "Something that reminds you of a trip",
-      "A tiny detail you never noticed",
-      "Something shaped like a letter"
-    ],
-    "intro": "A relaxed observation hunt for a shared indoor space. Players identify objects rather than race to collect them, so furniture and personal belongings can stay where they are.",
-    "group": "2–12 players · 10–15 minutes · solo or pairs",
-    "rules": [
-      "Before play, define the allowed rooms and mark private or off-limits areas. Read every clue and remove anything that does not fit your venue.",
-      "Give each player or pair a checklist. They write an object or location beside each clue rather than taking the object.",
-      "Set a 10-minute timer. Award one point for each answer that the host can verify; multiple answers to a clue may be valid.",
-      "Invite each pair to share one surprising find. For a tie, ask tied teams to explain their most creative valid answer and let the group choose, or share the win."
-    ],
-    "adapt": "Use a single accessible room and remove the timer if needed. For children, an adult should supervise and agree which objects may be touched.",
-    "tip": "Do not include climbing, food tasting, street crossings, opening cupboards or photographing people without permission. A seated observation hunt can be just as interesting.",
-    "format": "One clue per line. Each printable has checkboxes and space for written answers."
-  },
-  {
-    "id": "conversation",
-    "name": "Conversation cards",
-    "kind": "cards",
-    "title": "Good stories, no pressure",
-    "items": [
-      "What small skill would you like to learn?",
-      "What meal reminds you of home?",
-      "What is a place you would revisit?",
-      "What made you laugh recently?",
-      "Which everyday invention do you appreciate?",
-      "What hobby would you try for one afternoon?",
-      "What is your ideal rainy day?",
-      "Which song puts you in a good mood?",
-      "What is something you made yourself?",
-      "What advice helped you learn something?",
-      "What would you put in a time capsule?",
-      "What small thing are you looking forward to?"
-    ],
-    "intro": "A conversation starter for guests who do not all know each other. There are no points, correct answers or forced personal disclosures.",
-    "group": "3–8 people per table · 15–30 minutes",
-    "rules": [
-      "Cut out the cards and place them face down in the middle of the table. Tell everyone that passing is always allowed.",
-      "One person draws a card, reads it aloud and chooses whether to answer first or pass it around.",
-      "Let each person speak briefly without interruption. Follow-up questions are welcome if the speaker wants them.",
-      "Move to the next card when the conversation naturally finishes. Stop while people are still enjoying it rather than forcing every card."
-    ],
-    "adapt": "For larger events, place a separate pack at each table. For mixed-language groups, invite answers in any shared language and give people time to interpret for one another.",
-    "tip": "Avoid prompts about salary, health, religion or relationship status unless everyone explicitly wants that discussion. A good question gives people control over how much to share.",
-    "format": "One question per line. Six cards fit on each sheet; the text remains exactly as you enter it."
-  },
-  {
-    "id": "trivia",
-    "name": "Custom trivia",
-    "kind": "quiz",
-    "title": "Everyday science quiz",
-    "items": [
-      "Which planet is known as the Red Planet? | Mars",
-      "What gas do plants absorb during photosynthesis? | Carbon dioxide",
-      "How many sides does a hexagon have? | Six",
-      "What is the chemical symbol for gold? | Au",
-      "What force keeps planets in orbit around the Sun? | Gravity",
-      "What part of a plant absorbs water from soil? | Roots",
-      "At sea level, at what Celsius temperature does pure water freeze? | 0 degrees Celsius",
-      "What is the largest organ of the human body? | Skin"
-    ],
-    "intro": "A printable quiz with a separate host answer key. Start with the supplied everyday-science round or replace it with facts your guests can reasonably know.",
-    "group": "2–20 players · 15–20 minutes · individuals or teams",
-    "rules": [
-      "Enter each question and answer separated by a vertical bar. Check factual answers before printing; the tool formats your text and does not fact-check it.",
-      "Give players the question sheets only. Keep the final answer-key pages with the host.",
-      "Read each question aloud and give everyone the same thinking time. Ask teams to write one answer before moving on.",
-      "Award one point per correct answer. Agree on spelling tolerance and accepted equivalents in advance. For a tie, use a new question with equal chances for both teams or share the result."
-    ],
-    "adapt": "Read questions aloud as well as printing them. For mixed ages, add a balanced mix of topics and let younger guests join a team.",
-    "tip": "Do not give one team an advantage with questions based on a private memory. If an answer is disputed and cannot be verified, remove that question from every team’s score.",
-    "format": "One question | answer pair per line. Player sheets omit answers; separate answer sheets follow at the end."
-  },
-  {
-    "id": "scramble",
-    "name": "Word scramble",
-    "kind": "scramble",
-    "title": "Party word scramble",
-    "items": [
-      "BALLOON",
-      "CANDLE",
-      "PRESENT",
-      "RIBBON",
-      "MUSIC",
-      "DANCING",
-      "FRIENDS",
-      "PICNIC",
-      "CONFETTI",
-      "CELEBRATE",
-      "CUPCAKE",
-      "INVITATION"
-    ],
-    "intro": "An anagram puzzle with scrambled letters, writing space and a separate answer key. This pack uses celebration vocabulary, so it works as a quiet arrival activity.",
-    "group": "1–12 players · 5–10 minutes · solo or pairs",
-    "rules": [
-      "Choose familiar words of 3–16 English letters. Generate and inspect the puzzle before printing.",
-      "Print one player sheet per person or pair. Keep the answer key separate until everyone is finished.",
-      "Give five to ten minutes, or play without a timer. Players rearrange all the letters to recover each word.",
-      "Reveal the answers together. Accept other valid words using exactly the same letters if your group agreed to that rule before play."
-    ],
-    "adapt": "For younger players, use short words and provide a theme hint. Let pairs work together rather than score individuals when vocabulary levels differ.",
-    "tip": "Some words have more than one valid anagram. A theme makes the intended answer clearer, but the host should still handle alternatives fairly.",
-    "format": "One word per line, 3–16 English letters. Spaces and hyphens are removed; duplicate words are combined."
-  }
+  g('bingo', 'Bingo', 'bingo', 'benny-bear', facts(5, [2, 30], [15, 30], 'easy', 'cards', 'any', ['birthday', 'wedding', 'baby-shower', 'christmas', 'office', 'classroom', 'road-trip', 'reunion']), 'Unique 5 × 5 cards from your own words.', 'Bingo items · one per line, at least 24', 'Try names, party moments, songs or things you might spot. The center square is always free.', 'Good company bingo',
+    ['Someone takes a selfie', 'A toast', 'Someone laughs loudly', 'A group photo', 'A favorite song plays', 'Someone says cheers', 'A funny story', 'A surprise guest', 'A new friendship', 'Someone dances', 'A compliment', 'Someone mentions the weather', 'A shared dessert', 'A happy memory', 'Someone arrives late', 'Someone wears blue', 'A birthday wish', 'A familiar face', 'Someone tells a joke', 'An unexpected song', 'Someone takes seconds', 'A warm hug', 'A party hat', 'Someone forgets a name', 'A photo of the food', 'A big smile', 'An inside joke', 'A round of applause'], { count: COUNT('How many unique cards?', 4, 30) }),
+  g('search', 'Word search', 'search', 'felix-fox', facts(6, [1, 30], [5, 20], 'easy', 'puzzle', 'indoor', ['birthday', 'christmas', 'halloween', 'easter', 'thanksgiving', 'classroom', 'road-trip', 'rainy-day']), 'Hide your words in a letter grid with an answer key.', 'Your words · one per line, up to 20', 'English letters only. Spaces and hyphens are removed. An answer key is included.', 'Find the good times',
+    ['CELEBRATE', 'FRIENDS', 'MUSIC', 'LAUGHTER', 'DANCE', 'PARTY', 'CAKE', 'GAMES'], { slug: 'word-search', size: { label: 'Grid size', value: '14', choices: NEW.search }, key: true }),
+  g('charades', 'Charades', 'cards', 'milo-monkey', facts(5, [4, 20], [15, 30], 'easy', 'active', 'any', ['birthday', 'christmas', 'reunion', 'office', 'classroom', 'camping', 'rainy-day']), 'Act out a prompt while your team guesses.', 'Your prompts · one per line', 'One action or scene per line. The generator lays out six cut-out cards per sheet.', 'Everyday adventures',
+    ['Missing the bus', 'Making a pizza', 'Walking a stubborn dog', 'Opening a surprise gift', 'Learning to skate', 'Putting up a tent', 'Taking a group selfie', 'Looking for lost keys', 'Carrying too many groceries', 'Flying a kite', 'Painting a wall', 'Trying to stay awake'], { seconds: 60 }),
+  g('drawing', 'Drawing challenge', 'cards', 'rosie-rabbit', facts(6, [2, 16], [15, 30], 'easy', 'creative', 'indoor', ['birthday', 'office', 'classroom', 'rainy-day', 'reunion']), 'Draw a playful idea before the timer runs out.', 'Your prompts · one per line', 'One drawable idea per line. Print the cards, then supply blank paper separately.', 'Sketch it together',
+    ['A cat in a spaceship', 'A bicycle made of flowers', 'A sleepy robot', 'A house on a cloud', 'A penguin at the beach', 'A birthday cake with legs', 'A dog running a bakery', 'A garden on the moon', 'A tiny dragon', 'An underwater library', 'A dancing pineapple', 'A tree with a door'], { seconds: 90 }),
+  g('scavenger', 'Scavenger hunt', 'checklist', 'scout-dog', facts(4, [1, 20], [10, 30], 'easy', 'active', 'any', ['birthday', 'easter', 'christmas', 'camping', 'road-trip', 'rainy-day', 'classroom']), 'Spot everything on a printable checklist.', 'Your prompts · one per line', 'One clue per line. Each printable has checkboxes and space for written answers.', 'Look closer: indoor hunt',
+    ['Something round', 'Something made of wood', 'An object with three colors', 'Something that makes a quiet sound', 'A pattern with stripes', 'Something you can recycle', 'An object older than a year', 'Something soft', 'An item with a handle', 'Something that reminds you of a trip', 'A tiny detail you never noticed', 'Something shaped like a letter'], { online: false }),
+  g('conversation', 'Conversation cards', 'cards', 'pip-penguin', facts(8, [2, 10], [15, 45], 'easy', 'cards', 'any', ['wedding', 'thanksgiving', 'office', 'reunion', 'road-trip', 'date-night']), 'Questions that get a table talking.', 'Your prompts · one per line', 'One question per line. Six cards fit on each sheet; the text remains exactly as you enter it.', 'Good stories, no pressure',
+    ['What small skill would you like to learn?', 'What meal reminds you of home?', 'What is a place you would revisit?', 'What made you laugh recently?', 'Which everyday invention do you appreciate?', 'What hobby would you try for one afternoon?', 'What is your ideal rainy day?', 'Which song puts you in a good mood?', 'What is something you made yourself?', 'What advice helped you learn something?', 'What would you put in a time capsule?', 'What small thing are you looking forward to?']),
+  g('trivia', 'Custom trivia', 'quiz', 'oliver-owl', facts(7, [2, 30], [15, 30], 'medium', 'quiz', 'any', ['birthday', 'christmas', 'halloween', 'office', 'classroom', 'reunion']), 'Quiz sheets with a separate host answer key.', 'Questions and answers · question | answer', 'One question | answer pair per line. Player sheets omit answers; separate answer sheets follow at the end.', 'Everyday science quiz',
+    ['Which planet is known as the Red Planet? | Mars', 'What gas do plants absorb during photosynthesis? | Carbon dioxide', 'How many sides does a hexagon have? | Six', 'What is the chemical symbol for gold? | Au', 'What force keeps planets in orbit around the Sun? | Gravity', 'What part of a plant absorbs water from soil? | Roots', 'At sea level, at what Celsius temperature does pure water freeze? | 0 degrees Celsius', 'What is the largest organ of the human body? | Skin'], { key: true }),
+  g('scramble', 'Word scramble', 'scramble', 'remy-raccoon', facts(7, [1, 20], [5, 15], 'medium', 'puzzle', 'indoor', ['birthday', 'christmas', 'halloween', 'classroom', 'wedding', 'road-trip']), 'Unjumble the letters and beat the clock.', 'Your words · one per line, up to 20', 'One word per line, 3–16 English letters. Spaces and hyphens are removed; duplicate words are combined.', 'Party word scramble',
+    ['BALLOON', 'CANDLE', 'PRESENT', 'RIBBON', 'MUSIC', 'DANCING', 'FRIENDS', 'PICNIC', 'CONFETTI', 'CELEBRATE', 'CUPCAKE', 'INVITATION'], { key: true }),
+  g('would-you-rather', 'Would you rather', 'choice', 'cora-cat', facts(6, [2, 20], [10, 30], 'easy', 'cards', 'any', ['birthday', 'road-trip', 'classroom', 'office', 'date-night', 'camping']), 'Two silly options. Pick one and defend it.', 'Your choices · first | second', 'One choice per line, with a vertical bar between the two options.', 'Hard choices, silly answers',
+    ['Have a pet dragon the size of a cat | Have a cat the size of a dragon', 'Talk to animals | Speak every human language', 'Live in a treehouse | Live in a submarine', 'Eat dessert first forever | Never wash dishes again', 'Be able to fly slowly | Be able to run very fast', 'Visit the bottom of the ocean | Visit the Moon', 'Have a robot chef | Have a robot tidy your room', 'Only whisper for a day | Only sing for a day', 'Have it snow in summer | Have warm days all winter', 'Invent a new ice cream flavor | Name a new planet', 'Ride a giant tortoise to school | Ride a very small train', 'Find a map to treasure | Find a letter from the future']),
+  g('never-have-i-ever', 'Never have I ever', 'cards', 'hugo-hedgehog', facts(8, [3, 20], [10, 25], 'easy', 'cards', 'any', ['birthday', 'camping', 'reunion', 'office', 'road-trip']), 'Family-friendly statements that start stories.', 'Your prompts · one per line', 'One statement per line. Keep every statement something you would happily answer in front of family.', 'Never have I ever: family edition',
+    ['Never have I ever fallen asleep in a cinema', 'Never have I ever eaten breakfast for dinner', 'Never have I ever waved at a stranger by mistake', 'Never have I ever sung in front of a crowd', 'Never have I ever built a blanket fort', 'Never have I ever forgotten why I walked into a room', 'Never have I ever seen a shooting star', 'Never have I ever worn odd socks all day', 'Never have I ever talked to a houseplant', 'Never have I ever got lost in a supermarket', 'Never have I ever laughed until I cried', 'Never have I ever made up a dance']),
+  g('this-or-that', 'This or that', 'duo', 'tilly-turtle', facts(5, [2, 30], [5, 15], 'easy', 'cards', 'any', ['office', 'classroom', 'wedding', 'baby-shower', 'road-trip', 'birthday']), 'Quick picks, side by side. No wrong answers.', 'Your choices · first | second', 'One choice per line, with a vertical bar between the two options.', 'Quick picks',
+    ['Beach | Mountains', 'Early bird | Night owl', 'Pancakes | Waffles', 'Books | Films', 'Rain on the roof | Sun on your face', 'City | Countryside', 'Sweet | Savory', 'Board games | Card games', 'Window seat | Aisle seat', 'Handwritten notes | Typed notes', 'Spring | Autumn', 'Cook | Wash up']),
+  g('truth-or-dare', 'Truth or dare', 'truthdare', 'dash-duck', facts(7, [3, 12], [15, 30], 'easy', 'active', 'any', ['birthday', 'camping', 'reunion', 'rainy-day']), 'Kind truths and safe, silly dares.', 'Your prompts · truth | … or dare | …', 'Start each line with truth | or dare |. Keep dares safe, kind and easy to refuse.', 'Truth or dare: kind edition',
+    ['truth | What is the silliest thing you believed when you were little?', 'dare | Walk across the room like a penguin', 'truth | What food did you pretend to like?', 'dare | Speak in slow motion until your next turn', 'truth | What is your most-used excuse?', 'dare | Give a dramatic weather report for this room', 'truth | Which chore do you secretly enjoy?', 'dare | Balance a book on your head for ten seconds', 'truth | What would your pet say about you?', 'dare | Invent a handshake with the person on your left', 'truth | What is the best present you ever made?', 'dare | Sing the alphabet as an opera singer']),
+  g('crossword', 'Crossword', 'crossword', 'walter-walrus', facts(8, [1, 4], [10, 30], 'tricky', 'puzzle', 'indoor', ['classroom', 'christmas', 'office', 'rainy-day', 'wedding']), 'Your words and clues, interlocked for you.', 'Words and clues · word | clue', 'One word | clue per line, 3 to 18 lines. Words that share letters fit together best.', 'Kitchen crossword',
+    ['WHISK | Beats eggs until they are fluffy', 'KETTLE | It boils water for tea', 'OVEN | Hot box for baking bread', 'SPOON | Good for stirring and soup', 'APRON | Keeps your clothes clean', 'RECIPE | A list of steps for a dish', 'PEPPER | Salt has this partner', 'TOASTER | It makes slices pop up', 'PLATE | Dinner is served on this', 'FRIDGE | Keeps milk cold'], { key: true }),
+  g('maze', 'Maze', 'maze', 'mabel-mouse', facts(4, [1, 30], [5, 15], 'easy', 'puzzle', 'indoor', ['birthday', 'classroom', 'road-trip', 'rainy-day', 'halloween']), 'A fresh maze with one true path every time.', '', 'Every maze has exactly one route from start to finish.', 'Help Mabel get home', [], { count: COUNT('How many puzzles?', 2, 8), size: { label: 'Size', value: '16', choices: NEW.maze }, key: true }),
+  g('sudoku', 'Sudoku', 'sudoku', 'kiko-koala', facts(6, [1, 30], [5, 30], 'medium', 'puzzle', 'indoor', ['classroom', 'road-trip', 'rainy-day', 'office']), 'Checked puzzles with exactly one solution.', '', 'Fill each row, column and box with every number once. Each puzzle has one solution.', 'Quiet corner sudoku', [], { count: COUNT('How many puzzles?', 2, 8), size: { label: 'Grid size', value: '9', choices: NEW.sudoku }, levels: { label: 'Difficulty', value: 'easy', choices: NEW.level }, key: true }),
+  g('memory-match', 'Memory match', 'memory', 'ellie-elephant', facts(3, [1, 6], [5, 15], 'easy', 'puzzle', 'indoor', ['birthday', 'classroom', 'baby-shower', 'rainy-day', 'christmas']), 'Flip two cards and find every pair.', 'Your pairs · word, or word | match', 'One pair per line. Write a single word for identical cards, or word | match for two different ones.', 'Picnic pairs',
+    ['🍎 Apple', '🍌 Banana', '🍇 Grapes', '🍓 Strawberry', '🥕 Carrot', '🧀 Cheese', '🍪 Cookie', '🍉 Watermelon', '🥪 Sandwich']),
+  g('story-blanks', 'Story blanks', 'story', 'fern-frog', facts(7, [2, 10], [10, 20], 'easy', 'creative', 'any', ['birthday', 'classroom', 'road-trip', 'camping', 'rainy-day']), 'Collect silly words, then read the story aloud.', 'Your story · put blanks in [square brackets]', 'Write any story and wrap each missing word in square brackets, such as [animal] or [silly adjective].', 'The very odd picnic',
+    ['Last [day of the week] we packed a picnic of [plural food] and set off for the [adjective] park.', 'On the way we met a [animal] wearing a [item of clothing]. "Excuse me," it said, "have you seen my [object]?"', 'We looked under a [adjective] bench, behind [number] trees and inside a [container].', 'At last we found it on top of a [vehicle], covered in [something sticky].', 'The animal was so happy that it [past-tense verb] all the way home, shouting "[silly word]!"']),
+  g('music-guessing', 'Music guessing', 'quiz', 'lola-lion', facts(7, [2, 30], [15, 30], 'medium', 'quiz', 'any', ['birthday', 'wedding', 'office', 'reunion', 'christmas']), 'Hum it, clap it or describe it. Guess the tune.', 'Clues and answers · clue | answer', 'One clue | answer pair per line. Describe tunes in your own words instead of copying lyrics.', 'Name that sound',
+    ['Hum it: the tune everyone sings before candles are blown out | Happy Birthday to You', 'A lullaby about a small, distant light in the sky | Twinkle, Twinkle, Little Star', 'Clap the rhythm: a farmer with many noisy animals | Old MacDonald Had a Farm', 'Row your arms: a round about a gentle boat trip | Row, Row, Row Your Boat', 'Which instrument has 88 keys? | Piano', 'Which string instrument is held under the chin? | Violin', 'Hum it: a winter song about sleigh harness that rings | Jingle Bells', 'Which instrument do you play by striking metal bars with mallets? | Glockenspiel'], { key: true }),
+  g('flashcards', 'Flashcards', 'flash', 'theo-tiger', facts(4, [1, 30], [5, 20], 'easy', 'quiz', 'indoor', ['classroom', 'road-trip', 'rainy-day']), 'Fold-over study cards for any subject.', 'Your cards · front | back', 'One front | back pair per line. Print, cut along the borders and fold in the middle.', 'Everyday Spanish',
+    ['hello | hola', 'please | por favor', 'thank you | gracias', 'good night | buenas noches', 'water | el agua', 'bread | el pan', 'friend | el amigo / la amiga', 'house | la casa', 'today | hoy', 'tomorrow | mañana'])
 ];
+export const gameById = id => games.find(game => game.id === id);

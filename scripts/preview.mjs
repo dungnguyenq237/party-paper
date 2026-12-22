@@ -2,12 +2,11 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { expectedPublicFiles, repositoryRoot, verifyPublicArtifact } from './public-artifact.mjs';
+import { repositoryRoot, verifyPublicArtifact } from './public-artifact.mjs';
 
 const port = Number(process.argv[2] ?? '8000');
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid preview port');
-verifyPublicArtifact();
-const allowed = new Set(expectedPublicFiles());
+const allowed = new Set(verifyPublicArtifact().keys());
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -16,6 +15,7 @@ const types = {
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
   '.woff': 'font/woff',
 };
 
@@ -35,7 +35,8 @@ const server = createServer(async (req, res) => {
   let path = raw.startsWith('/party-paper/') ? raw.slice('/party-paper/'.length) : raw.slice(1);
   if (path === '') path = 'index.html';
   if (!allowed.has(path)) {
-    res.writeHead(404).end();
+    const body = await readFile(join(repositoryRoot, 'dist', '404.html'));
+    res.writeHead(404, { 'Content-Type': types['.html'] }).end(body);
     return;
   }
   try {

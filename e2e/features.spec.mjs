@@ -1,0 +1,42 @@
+import { test, expect, go, setLanguage, tr } from './helpers.mjs';
+test('home answers the first question fast: create, browse, play', async ({ page }) => {
+  await go(page, ''); await expect(page.locator('h1')).toBeVisible(); await expect(page.locator('.hero .button').first()).toBeInViewport(); await page.locator('.hero a[href*="games.html"]').click(); await expect(page).toHaveURL(/games\.html/);
+});
+test('the calendar row starts with the season that comes next', async ({ page }) => { await page.clock.setFixedTime(new Date(2026, 9, 5)); for (const width of [390, 1280]) { await page.setViewportSize({ width, height: 850 }); await go(page, ''); const row = page.locator('[data-seasons]'); await expect(row.locator('li').first()).toContainText('Halloween'); await row.scrollIntoViewIfNeeded(); await page.waitForTimeout(200); expect(await row.evaluate(r => r.scrollLeft)).toBeLessThan(6); } });
+test('search suggests by keyboard, translates games and explains an empty result', async ({ page }) => {
+  await go(page, '?lang=vi'); const box = page.locator('main input[type=search]').first(); await box.fill(tr('vi', 'Crossword')); await expect(page.locator('[role=option]').first()).toBeVisible(); await box.press('ArrowDown'); await expect(page.locator('[role=option]').first()).toHaveAttribute('aria-selected', 'true'); await box.press('Enter'); await expect(page).toHaveURL(/crossword.*lang=vi/); await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'true'); // WebKit reports downloads cancelled by the next visit as errors.
+  await go(page, '?lang=en'); await box.fill('zzzzqq'); await expect(page.locator('[data-search] [role=status]').first()).toHaveText('No matches. Try another word.');
+});
+test('library filters combine, live in the URL, survive reload and clear', async ({ page }) => {
+  await go(page, 'games.html'); await page.locator('#more-filters').evaluate(d => { d.open = true; }); await page.locator('[name=type]').selectOption('puzzle'); const puzzles = await page.locator('[data-card]:visible').count(); expect(puzzles).toBeGreaterThan(3); await page.locator('[name=age]').selectOption('5'); expect(await page.locator('[data-card]:visible').count()).toBeLessThan(puzzles);
+  await expect(page).toHaveURL(/type=puzzle/); await page.reload(); await expect(page.locator('[name=type]')).toHaveValue('puzzle'); await page.locator('#library-q').fill('qqqq'); await expect(page.locator('#library-empty')).toBeVisible(); await page.locator('#empty-clear').click(); await expect(page.locator('#library-count')).toHaveText('20 games'); await expect(page).not.toHaveURL(/type=/);
+  await page.locator('#library-q').fill('halloween'); await expect(page.locator('#library-more li').first()).toBeVisible();
+});
+test('favorites save, list, survive reload and can be removed', async ({ page }) => {
+  await go(page, 'games.html'); await page.locator('[data-favorite="bingo.html"]').click(); await expect(page.locator('#toast')).toHaveText('Saved to favorites'); await go(page, 'favorites.html'); await expect(page.locator('[data-favorites] li a')).toHaveText('Bingo'); await page.reload(); await page.locator('[data-favorites] li button').click(); await expect(page.locator('[data-favorites] .empty-state')).toBeVisible();
+});
+test('recent games appear after generating and can be cleared', async ({ page }) => { await go(page, 'maze.html'); await page.locator('#generate').click(); await go(page, 'favorites.html'); await expect(page.locator('[data-recent] li a')).toHaveText('Maze'); await page.locator('[data-clear]').click(); await expect(page.locator('[data-recent] li')).toHaveCount(0); });
+test('planner builds a schedule inside the time, explains when nothing fits', async ({ page }) => {
+  await go(page, 'planner.html'); await page.locator('#planner-form button[type=submit]').click(); await expect(page.locator('#planner-result h2').first()).toBeFocused(); expect(await page.locator('#planner-schedule > li').count()).toBeGreaterThanOrEqual(3);
+  await setLanguage(page, 'de'); await expect(page.locator('#planner-schedule .when').first()).toContainText(tr('de', 'Minutes {start}–{end}', { start: 0, end: 20 }));
+});
+test('old addresses keep working', async ({ page }) => {
+  await page.goto('?game=trivia&lang=vi'); await expect(page).toHaveURL(/create\.html\?game=trivia&lang=vi/); await expect(page.locator('#mode')).toHaveValue('trivia'); await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  for (const p of ['charades', 'drawing', 'scavenger', 'conversation', 'trivia', 'scramble', 'guide', 'about', 'contact', 'privacy']) expect((await page.request.get(p + '.html')).status(), p).toBe(200);
+});
+test('missing pages return 404 with a way back, also from nested addresses', async ({ page }) => { for (const p of ['nope.html', 'guides/nope/deeper.html']) { const r = await page.goto(p); expect(r.status()).toBe(404); await expect(page.locator('h1')).toHaveText('This page went missing'); } await go(page, '404.html'); await page.locator('main a[href*="games.html"]').click(); await expect(page.locator('h1')).toHaveText('Game library'); });
+test('works under the GitHub Pages prefix', async ({ page, request }) => { test.skip(!!process.env.E2E_BASE_URL, 'The deployed site is already under its prefix.'); await go(page, 'party-paper/templates/trivia/christmas.html?lang=vi'); await expect(page.locator('#print')).toBeEnabled(); for (const p of ['games.html', 'robots.txt', 'sitemap.xml', 'ads.txt', 'assets/i18n/ta.json', 'data/search.json']) expect((await request.get('party-paper/' + p)).status(), p).toBe(200); });
+test('private files are not served', async ({ request }) => { const base = process.env.E2E_BASE_URL; for (const p of ['package.json', 'src/build/site.mjs', 'scripts/preview.mjs', 'art/friends.mjs', 'README.md', 'tests/core.test.js', 'assets/%2e%2e/package.json', 'assets/unknown.js']) expect((await request.get(p)).status(), p).toBe(404); if (!base) expect((await request.post('')).status()).toBe(405); });
+test('no request leaves the site except the ad loader', async ({ page, baseURL }) => { const out = new Set(); page.on('request', r => { const u = new URL(r.url()); if (u.origin !== new URL(baseURL).origin && u.protocol.startsWith('http')) out.add(u.host); }); for (const p of ['', 'bingo.html', 'packs/christmas.html', 'guides/road-trip-games.html', 'daily.html']) await page.goto(p); expect([...out]).toEqual(['pagead2.googlesyndication.com']); });
+test('first visit: small layout shift and a quick main image', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Layout shift entries are Chromium only.'); await page.addInitScript(() => { window.cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+  for (const width of [390, 1280]) for (const p of ['', 'bingo.html', 'games.html', 'guides/sudoku-for-beginners.html', 'packs/christmas.html', 'daily.html']) { await page.setViewportSize({ width, height: 850 }); await go(page, p); await page.waitForTimeout(400); expect(await page.evaluate(() => window.cls), `${p} ${width}`).toBeLessThan(.1); }
+});
+test('no interface text stays English after the first load', async ({ page }) => {
+  const en = Object.values((await import('../assets/i18n/en.json', { with: { type: 'json' } })).default), vi = Object.values((await import('../assets/i18n/vi.json', { with: { type: 'json' } })).default);
+  const patterns = en.filter((text, i) => text !== vi[i]).map(text => '^' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(?:count|[a-z]*)\\\}/g, '[\\d.,:–-]+') + '$');
+  for (const path of ['', 'games.html', 'bingo.html', 'create.html?game=maze', 'play.html', 'daily.html', 'planner.html', 'packs/christmas.html', 'favorites.html', 'templates.html', 'privacy.html']) {
+    await go(page, path + (path.includes('?') ? '&' : '?') + 'lang=vi'); await page.waitForTimeout(250);
+    const left = await page.evaluate(patterns => { const all = patterns.map(p => new RegExp(p)), out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, t = n.data.trim(); if (t && !n.parentElement.closest('script,style,[data-user-content],.language-control,[lang=en]') && all.some(r => r.test(t))) out.push(t); } return out; }, patterns); expect(left, path).toEqual([]);
+  }
+});
