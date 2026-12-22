@@ -1,24 +1,11 @@
-# Party Paper
+# Product
 
-<!-- impeccable:product-schema 1 -->
+**For** adults who host: parents, teachers, office organizers, couples planning a wedding, families.
 
-## Platform
-web
+**Job** get a good game on the table quickly, with the names and jokes of the people who are coming.
 
-## Users
-Adults organizing gatherings, birthdays and office events.
+**Promises** free, no account, words stay in the browser unless the host shares a link, the print matches the preview.
 
-## Product Purpose
-Create unique printable bingo cards and word searches with an answer key.
+**Main path** choose a game or template, change the words, print or play. Everything else (packs, planner, daily puzzle, guides) leads back to it.
 
-## Capabilities and Constraints
-Existing native ES module application deployed on GitHub Pages. Processing is local; there are no accounts, analytics, third-party requests, advertising or external APIs. Preserve the existing core algorithms and export behavior. The owner requested distinctive UI/UX and characteristic animation for both apps, with deployment and review.
-
-## Evidence on Hand
-Working source in app.js and core.js, automated tests in tests/, illustrative sample input. No testimonials or commercial traction claims.
-
-## Accessibility & Inclusion
-Keyboard controls, labeled inputs, visible focus, live status, reduced-motion alternatives and responsive layout.
-
-## Open Decisions
-Advertising approval, analytics and unattended agent operation remain outside this release.
+**Not included** accounts, cloud saving, multiplayer over the network, analytics. Favorites, recents and streaks live on one device.

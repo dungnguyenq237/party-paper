@@ -1,0 +1,8 @@
+// npm run art:reference → docs/characters.png and the roster table inside CHARACTER_GUIDE.md.
+import { chromium } from '@playwright/test'; import { readFileSync, writeFileSync } from 'node:fs'; import { friends } from './friends.mjs'; import { games } from '../assets/games.js';
+const src = (id, v) => 'data:image/svg+xml;base64,' + readFileSync(new URL(`../assets/characters/${id}/${id}-${v}.svg`, import.meta.url)).toString('base64');
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1500, height: 900 } });
+await p.setContent(`<style>body{margin:0;padding:24px;background:#fcf6e9;font:600 15px system-ui;color:#35213e;display:grid;grid-template-columns:1fr 1fr;gap:12px}div{display:grid;grid-template-columns:130px repeat(6,1fr);align-items:center;background:#fffdf8;border-radius:14px;padding:8px 12px}img{height:96px;max-width:88px;margin:auto}small{display:block;font-weight:400}</style>${friends.map(f => `<div><span>${f.name}<small>${f.trait}</small></span>${['primary', 'welcome', 'celebrate', 'think', 'avatar', 'outline'].map(v => `<img src="${src(f.id, v)}">`).join('')}</div>`).join('')}`);
+await p.screenshot({ path: 'docs/characters.png', fullPage: true }); await b.close();
+const table = ['| Friend | Game | Role | Character |', '| --- | --- | --- | --- |', ...friends.map(f => `| ${f.name} (\`${f.id}\`) | ${games.find(g => g.friend === f.id)?.name ?? ''} | ${f.role} | ${f.trait} |`)].join('\n');
+const doc = readFileSync('CHARACTER_GUIDE.md', 'utf8'); writeFileSync('CHARACTER_GUIDE.md', doc.replace(/<!-- roster -->[\s\S]*<!-- \/roster -->/, () => `<!-- roster -->\n${table}\n<!-- /roster -->`));
