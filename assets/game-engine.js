@@ -5,7 +5,7 @@ export function buildGame(kind, input, random = Math.random) {
   if (entries.some(item => item.length > 180)) throw new Error('Keep each entry within 180 characters.');
   if (kind === 'quiz') return entries.map((entry, index) => {
     const parts = entry.split('|').map(part => part.trim());
-    if (parts.length !== 2 || parts.some(part => !part)) throw new Error(`Line ${index + 1}: use question | answer.`);
+    if (parts.length !== 2 || parts.some(part => !part)) throw new Error(`Line ${index + 1} needs two parts with | between them.`);
     return {prompt: parts[0], answer: parts[1]};
   });
   if (kind === 'scramble') {
