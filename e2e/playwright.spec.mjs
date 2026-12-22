@@ -127,3 +127,19 @@ test('preview denies private source, planning files and traversal',async({reques
  }
  expect((await request.post(base)).status()).toBe(405);
 });
+
+test('header controls stay visible and separate across languages and widths', async ({page}) => {
+ for (const [width,lang] of [[320,'vi'],[360,'vi'],[390,'vi'],[375,'ar'],[600,'ta'],[601,'de'],[768,'vi'],[1051,'fr'],[1280,'en']]) {
+  await page.setViewportSize({width,height:850});
+  await page.goto(base+'?lang='+lang);
+  await expect(page.locator('html')).toHaveAttribute('data-i18n-ready','true');
+  await expect(page.locator('#site-language')).toHaveValue(lang);
+  const issues=await page.locator('header').evaluate(async header=>{
+   await document.fonts.ready;
+   const boxes=[...header.querySelectorAll('a,select,button')].map(el=>el.getBoundingClientRect());
+   return boxes.flatMap((a,i)=>a.width<1||a.left<0||a.right>innerWidth||
+    boxes.slice(i+1).some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)?[i]:[]);
+  });
+  expect(issues,lang+' '+width).toEqual([]);
+ }
+});

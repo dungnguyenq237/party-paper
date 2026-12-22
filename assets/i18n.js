@@ -111,6 +111,11 @@ export async function changeLanguage(code, {persist = true} = {}) {
  history.replaceState(null,'',url);
  if (persist) try { localStorage.setItem('site-language',current); } catch { /* Storage may be disabled. */ }
  refresh();
+ const library = document.querySelector('header nav a[href*="/games.html"]');
+ if (library) {
+  library.lang = current === 'vi' ? 'vi' : 'en';
+  library.textContent = current === 'vi' ? 'Thư viện' : 'Games';
+ }
  document.dispatchEvent(new CustomEvent('site-language-change',{detail:{language:current}}));
  return true;
 }
