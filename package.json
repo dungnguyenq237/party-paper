@@ -9,12 +9,16 @@
     "posttest": "node prepare-seo.js",
     "test:e2e": "playwright test",
     "build:static": "node scripts/build-static.mjs",
-    "check:public": "node scripts/check-public.mjs"
+    "check:public": "node scripts/check-public.mjs",
+    "build:home": "node scripts/build-home.mjs",
+    "art": "node art/build.mjs",
+    "art:previews": "node art/previews.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0"
+    "@playwright/test": "1.65.0",
+    "jsqr": "^1.4.0"
   }
 }
