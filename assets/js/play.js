@@ -98,7 +98,10 @@ export function mountGame(host, gameId, config, { onDone = () => {}, timer = 0, 
       const pick = i => { if (start === null) { start = i; cells[i].classList.add('trying'); say('Now choose the last letter.'); } else { const a = start; start = null; clear(); if (a !== i) attempt(a, i); else say(''); } };
       let dragFrom = null; on(grid, 'pointerdown', e => { const i = cells.indexOf(e.target); if (i >= 0) { dragFrom = i; e.target.releasePointerCapture?.(e.pointerId); } });
       on(grid, 'pointermove', e => { if (dragFrom === null || !e.buttons) return; const i = cells.indexOf(document.elementFromPoint(e.clientX, e.clientY)); if (i < 0) return; const line = between(dragFrom, i); clear(); line?.forEach(k => cells[k].classList.add('trying')); });
-      on(document, 'pointerup', e => { if (dragFrom === null) return; const a = dragFrom; dragFrom = null; const i = cells.indexOf(document.elementFromPoint(e.clientX, e.clientY)); if (i >= 0 && i !== a) { clear(); start = null; attempt(a, i); } });
+      on(document, 'pointerup', e => { if (dragFrom === null) return; const a = dragFrom; dragFrom = null; const i = cells.indexOf(document.elementFromPoint(e.clientX, e.clientY)); if (i < 0 || i === a) return; clear();
+        const line = between(a, i), text = line?.map(k => cells[k].textContent).join('');
+        // A finger that slips onto the next letter meant to tap, unless those two letters are a word.
+        if (line?.length === 2 && !words.has(text) && !words.has([...text].reverse().join(''))) { if (start !== null) cells[start].classList.add('trying'); pick(a); } else { start = null; attempt(a, i); } });
       on(grid, 'keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: n, ArrowUp: -n }[e.key]; if (!d) return; e.preventDefault(); const to = focus + d; if (to < 0 || to >= n * n) return; cells[focus].tabIndex = -1; focus = to; cells[to].tabIndex = 0; cells[to].focus(); }); on(grid, 'focusin', e => { const i = cells.indexOf(e.target); if (i >= 0) focus = i; });
       stage.append(grid, list); say('Choose the first letter, then the last. You can also drag.'); update(); break;
     }
