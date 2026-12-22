@@ -430,5 +430,6 @@
  "s428": "{number} sur {count}",
  "s429": "{range} minutes",
  "s430": "{range} joueurs",
- "s431": "{word} : ligne {row1}, col. {col1} → ligne {row2}, col. {col2}"
+ "s431": "{word} : ligne {row1}, col. {col1} → ligne {row2}, col. {col2}",
+ "s432": "Précédent"
 }

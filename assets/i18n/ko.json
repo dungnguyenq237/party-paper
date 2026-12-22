@@ -430,5 +430,6 @@
  "s428": "{number} / {count}",
  "s429": "{range}분",
  "s430": "{range}명",
- "s431": "{word}: {row1}행 {col1}열 → {row2}행 {col2}열"
+ "s431": "{word}: {row1}행 {col1}열 → {row2}행 {col2}열",
+ "s432": "이전"
 }

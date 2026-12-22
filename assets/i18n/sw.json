@@ -430,5 +430,6 @@
  "s428": "{number} kati ya {count}",
  "s429": "Dakika {range}",
  "s430": "Wachezaji {range}",
- "s431": "{word}: mstari {row1}, safu {col1} → mstari {row2}, safu {col2}"
+ "s431": "{word}: mstari {row1}, safu {col1} → mstari {row2}, safu {col2}",
+ "s432": "Iliyotangulia"
 }

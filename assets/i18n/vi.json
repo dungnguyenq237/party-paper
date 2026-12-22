@@ -430,5 +430,6 @@
  "s428": "{number} trên {count}",
  "s429": "{range} phút",
  "s430": "{range} người chơi",
- "s431": "{word}: hàng {row1}, cột {col1} → hàng {row2}, cột {col2}"
+ "s431": "{word}: hàng {row1}, cột {col1} → hàng {row2}, cột {col2}",
+ "s432": "Trước"
 }

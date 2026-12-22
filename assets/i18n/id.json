@@ -430,5 +430,6 @@
  "s428": "{number} dari {count}",
  "s429": "{range} menit",
  "s430": "{range} pemain",
- "s431": "{word}: baris {row1}, kolom {col1} → baris {row2}, kolom {col2}"
+ "s431": "{word}: baris {row1}, kolom {col1} → baris {row2}, kolom {col2}",
+ "s432": "Sebelumnya"
 }

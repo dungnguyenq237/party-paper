@@ -78,4 +78,45 @@ document.querySelectorAll('[data-search]').forEach(form => {
 const recentHost = document.querySelector('[data-recent]');
 if (recentHost) import('./shelf.js').then(m => m.mountRecents(recentHost)); // Not awaited: shelf.js imports this module.
 const seasons = document.querySelector('[data-seasons]');
-if (seasons) { const month = new Date().getMonth(); [...seasons.children].sort((a, b) => (Number(a.dataset.month) - month + 12) % 12 - (Number(b.dataset.month) - month + 12) % 12).forEach(c => seasons.append(c)); seasons.scrollLeft = 0; } // Snapping would otherwise follow the card that used to be first.
+if (seasons) { const month = new Date().getMonth(); [...seasons.children].sort((a, b) => (Number(a.dataset.month) - month + 12) % 12 - (Number(b.dataset.month) - month + 12) % 12).forEach(c => seasons.append(c)); seasons.scrollLeft = 0; // Snapping would otherwise follow the card that used to be first.
+  /* An endless wheel: cards drift past and the one that leaves goes to the back of the line. Arrows and dragging turn it too. */
+  const section = seasons.closest('section'), nav = section.querySelector('.slider-nav'), dir = () => document.documentElement.dir === 'rtl' ? -1 : 1;
+  const step = () => seasons.firstElementChild.offsetWidth + parseFloat(getComputedStyle(seasons).columnGap);
+  let offset = 0, queued = 0, speed = 0, last = 0, frame = 0, loops = false, visible = false, hover = false, focus = false, drag = null, dragged = false;
+  const render = () => {
+    const size = step();
+    while (offset >= size) { seasons.append(seasons.firstElementChild); offset -= size; }
+    while (offset < 0) { seasons.prepend(seasons.lastElementChild); offset += size; }
+    seasons.style.setProperty('--shift', `${-offset * dir()}px`);
+  };
+  const tick = now => {
+    const dt = Math.min((now - last) / 1000, .05); last = now; frame = requestAnimationFrame(tick); if (!loops) return;
+    const target = hover || focus || drag || calm() ? 0 : 36; // Pixels a second.
+    speed += (target - speed) * (1 - Math.exp(-dt * 4)); // Ease in and out instead of stopping dead.
+    const turn = queued * (calm() ? 1 : 1 - Math.exp(-dt * 7)); queued -= turn; offset += speed * dt + turn; render();
+  };
+  const run = () => { cancelAnimationFrame(frame); if (visible) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  nav.addEventListener('click', e => { const b = e.target.closest('[data-slide]'); if (b) queued += step() * Number(b.dataset.slide); });
+  section.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  section.addEventListener('pointerleave', () => { hover = false; });
+  section.addEventListener('focusin', e => {
+    focus = e.target.matches(':focus-visible'); const card = e.target.closest('li'); if (!focus || !card || !loops) return;
+    const box = seasons.getBoundingClientRect(), own = card.getBoundingClientRect(); if (own.left >= box.left && own.right <= box.right) return;
+    while (seasons.firstElementChild !== card) seasons.append(seasons.firstElementChild); // Never moves the focused card itself.
+    offset = queued = speed = 0; render();
+  });
+  section.addEventListener('focusout', () => { focus = false; });
+  seasons.addEventListener('pointerdown', e => { dragged = false; if (loops && e.button === 0) { drag = { x: e.clientX, at: e.clientX }; queued = speed = 0; } });
+  seasons.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!dragged && Math.abs(e.clientX - drag.x) < 6) return;
+    if (!dragged) { dragged = true; seasons.setPointerCapture(e.pointerId); }
+    offset -= (e.clientX - drag.at) * dir(); drag.at = e.clientX; render();
+  });
+  for (const type of ['pointerup', 'pointercancel']) seasons.addEventListener(type, () => { drag = null; });
+  seasons.addEventListener('click', e => { if (dragged) { e.preventDefault(); dragged = false; } }, true); // A drag is not a tap on the card.
+  seasons.addEventListener('dragstart', e => e.preventDefault());
+  seasons.classList.add('slider'); seasons.scrollLeft = 0;
+  new ResizeObserver(() => { loops = seasons.children.length * step() > seasons.clientWidth + step(); nav.hidden = !loops; if (!loops) { offset = queued = 0; } render(); }).observe(seasons);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(seasons);
+}

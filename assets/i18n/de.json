@@ -430,5 +430,6 @@
  "s428": "{number} von {count}",
  "s429": "{range} Minuten",
  "s430": "{range} Personen",
- "s431": "{word}: Zeile {row1}, Spalte {col1} → Zeile {row2}, Spalte {col2}"
+ "s431": "{word}: Zeile {row1}, Spalte {col1} → Zeile {row2}, Spalte {col2}",
+ "s432": "Zurück"
 }

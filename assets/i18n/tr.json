@@ -430,5 +430,6 @@
  "s428": "{number} / {count}",
  "s429": "{range} dakika",
  "s430": "{range} oyuncu",
- "s431": "{word}: satır {row1}, sütun {col1} → satır {row2}, sütun {col2}"
+ "s431": "{word}: satır {row1}, sütun {col1} → satır {row2}, sütun {col2}",
+ "s432": "Önceki"
 }

@@ -430,5 +430,6 @@
  "s428": "{number} / {count}",
  "s429": "{range} 分",
  "s430": "{range} 人",
- "s431": "{word}：{row1}行 {col1}列 → {row2}行 {col2}列"
+ "s431": "{word}：{row1}行 {col1}列 → {row2}行 {col2}列",
+ "s432": "前へ"
 }
