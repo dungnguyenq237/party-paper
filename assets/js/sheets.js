@@ -70,6 +70,7 @@ export function buildSheets(gameId, config) {
     sheet.append(heading, el('p', instruction, 'small'), ...content, el('p', foot, 'small sheet-foot'));
     if (cfg.friend && friend && !answer && cfg.look !== 'minimal') {
       const line = cfg.ink || cfg.look === 'coloring', img = el('img', undefined, 'sheet-friend'); img.alt = ''; img.width = 400; img.height = 520; img.src = friendArt(game.friend, line ? 'outline' : 'primary'); sheet.append(img);
+      if (cfg.look === 'coloring') { const art = img.cloneNode(); art.className = 'coloring-art'; sheet.querySelector('.sheet-foot').before(art); } // Fills whatever space the game leaves.
       if (['illustrated', 'cute', 'coloring', 'seasonal'].includes(cfg.look)) { const stars = el('img', undefined, 'sheet-stars'); stars.alt = ''; stars.width = 160; stars.height = 160; stars.src = `${ROOT}print/corner-stars${line ? '-outline' : ''}.svg`; sheet.append(stars); }
     }
     page.append(sheet); pages.push(page);

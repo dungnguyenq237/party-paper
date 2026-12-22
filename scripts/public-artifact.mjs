@@ -13,7 +13,7 @@ export const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 /** Copied by the existing Render command after `npm test`, so they must exist at the repository root. */
 export const printFiles = Object.freeze(['index.html', 'styles.css', 'app.js', 'core.js']);
 const names = ['FONT-LICENSE.txt', 'OFL.txt', 'ads-config.json', 'ads.js', 'favicon.svg', 'game-engine.js', 'games.js', 'i18n.js', 'languages.js', 'party.woff', 'sheet.css', 'theme.js',
-  ...['daily', 'engines', 'library', 'pack', 'planner', 'play', 'play-page', 'qr', 'random', 'share', 'sheets', 'shelf', 'site', 'store'].map(n => `js/${n}.js`),
+  ...['daily', 'engines', 'library', 'pack', 'plan', 'planner', 'play', 'play-page', 'qr', 'random', 'share', 'sheets', 'shelf', 'site', 'store'].map(n => `js/${n}.js`),
   ...['bunting', 'star', 'confetti'].map(n => `decorations/${n}.svg`), 'print/corner-stars.svg', 'print/corner-stars-outline.svg',
   ...friends.flatMap(f => ['primary', 'welcome', 'celebrate', 'think', 'avatar', 'outline'].map(v => `characters/${f.id}/${f.id}-${v}.svg`)),
   ...[...Object.keys(sceneList), 'hero', 'empty-favorites', 'empty-search', 'not-found', 'all-done'].map(n => `illustrations/${n}.svg`),

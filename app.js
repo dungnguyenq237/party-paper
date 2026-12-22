@@ -59,10 +59,12 @@ function render({ announce = true, keepPage = false } = {}) {
   persist(); return valid;
 }
 function open(id, config, templateId = '') { game = gameById(id); state = { ...defaults(game), ...config }; template = templateId; fill(); render({ announce: false }); }
-const live = () => { clearTimeout(timer); timer = setTimeout(() => render({ keepPage: true }), 350); };
+const live = () => { clearTimeout(timer); timer = setTimeout(flush, 350); };
+// Printing, sharing or playing right after typing must use the text on screen, not the previous render.
+function flush() { if (!timer) return; clearTimeout(timer); timer = 0; render({ keepPage: true }); }
 for (const id of [...FIELDS, ...CHECKS]) $(id).addEventListener($(id).matches('input:not([type=checkbox]),textarea') ? 'input' : 'change', live);
 $('mode').addEventListener('change', () => {
-  clearTimeout(timer); read(); persist(); const next = $('mode').value;
+  clearTimeout(timer); timer = 0; read(); persist(); const next = $('mode').value;
   if (fixed) { const url = new URL(gameById(next).page, base); const lang = new URL(location.href).searchParams.get('lang'); if (lang) url.searchParams.set('lang', lang); url.hash = 'workspace'; location.href = url.href; return; }
   const draft = drafts.get(next); open(next, draft, draft?.template);
 });
@@ -71,16 +73,17 @@ $('template').addEventListener('change', () => {
   const keep = Object.fromEntries(['look', 'paper', 'ink', 'friend', 'answers'].map(k => [k, state[k]]));
   state = { ...defaults(game), ...(t ? { title: t.title, items: t.items, ...t.options } : {}), ...keep, seed: newSeed() }; fill(); render();
 });
-$('generate').addEventListener('click', () => { clearTimeout(timer); state.seed = newSeed(); if (render()) { confetti($('celebration')); react(document.querySelector('[data-workspace-friend]'), 'celebrate'); view('preview'); addRecent({ path: location.pathname.slice(new URL(base).pathname.length) || game.page, title: document.querySelector('h1').dataset.title ?? game.name, friend: game.friend }); } else { react(document.querySelector('[data-workspace-friend]'), 'think'); $('items').focus(); } });
+$('generate').addEventListener('click', () => { clearTimeout(timer); timer = 0; state.seed = newSeed(); if (render()) { confetti($('celebration')); react(document.querySelector('[data-workspace-friend]'), 'celebrate'); view('preview'); addRecent({ path: location.pathname.slice(new URL(base).pathname.length) || game.page, title: document.querySelector('h1').dataset.title ?? game.name, friend: game.friend }); } else { react(document.querySelector('[data-workspace-friend]'), 'think'); $('items').focus(); } });
 $('sample').addEventListener('click', () => { const t = $('template').templates?.find(x => x.id === template), own = boot && boot.template === template && boot.game === game.id ? boot : null; const src = own ?? t; state = { ...defaults(game), ...(src ? { title: src.title, items: src.items, ...src.options } : {}) }; fill(); render(); toast('Reset to the example'); });
 $('previous').addEventListener('click', () => { if (page > 0) { page--; show(true); } }); $('next').addEventListener('click', () => { if (page < pages.length - 1) { page++; show(true); } });
 $('zoom').addEventListener('click', () => { const on = $('preview').classList.toggle('zoomed'); $('zoom').setAttribute('aria-pressed', String(on)); });
-$('print').addEventListener('click', () => { if (valid) printSheets($('sheets'), state.paper); });
+$('print').addEventListener('click', () => { flush(); if (valid) printSheets($('sheets'), state.paper); });
 const view = name => { host.dataset.view = name; document.querySelectorAll('[data-view-button]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewButton === name))); };
 document.querySelectorAll('[data-view-button]').forEach(b => b.addEventListener('click', () => view(b.dataset.viewButton)));
 /* share */
 const dialog = $('share-dialog'); let link = '';
 $('share').addEventListener('click', async () => {
+  flush();
   if (!valid) return; const url = new URL('create.html', base); url.hash = 'c=' + await encodeConfig(game.id, state); link = url.href; $('share-link').value = link;
   const matrix = link.length <= 1100 ? qrMatrix(link) : null; $('share-qr').replaceChildren(...(matrix ? [qrSvg(matrix, translate('QR code for this game'))] : [])); $('share-long').hidden = !!matrix; $('share-qr').hidden = !matrix;
   $('share-native').hidden = !navigator.share; dialog.showModal();
@@ -88,7 +91,7 @@ $('share').addEventListener('click', async () => {
 $('share-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); $('share-status').textContent = 'Link copied'; } catch { $('share-link').focus(); $('share-link').select(); $('share-status').textContent = 'Select the link and copy it.'; } });
 $('share-native').addEventListener('click', () => navigator.share({ title: state.title, url: link }).catch(() => {}));
 dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('[data-close]')) dialog.close(); }); dialog.addEventListener('close', () => { $('share-status').textContent = ''; $('share').focus(); });
-$('play-online')?.addEventListener('click', async e => { if (!valid || game.online === false) return; e.preventDefault(); const url = new URL('play.html', base); const lang = new URL(location.href).searchParams.get('lang'); if (lang) url.searchParams.set('lang', lang); url.hash = 'c=' + await encodeConfig(game.id, state); location.href = url.href; });
+$('play-online')?.addEventListener('click', async e => { flush(); if (!valid || game.online === false) return; e.preventDefault(); const url = new URL('play.html', base); const lang = new URL(location.href).searchParams.get('lang'); if (lang) url.searchParams.set('lang', lang); url.hash = 'c=' + await encodeConfig(game.id, state); location.href = url.href; });
 
 /* start: shared link, then this page's template, then a saved draft, then the example */
 const stored = saved(); for (const [id, draft] of Object.entries(stored)) if (gameById(id) && draft && typeof draft.items === 'string' && typeof draft.title === 'string') drafts.set(id, { ...defaults(gameById(id)), ...draft });

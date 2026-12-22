@@ -78,4 +78,4 @@ document.querySelectorAll('[data-search]').forEach(form => {
 const recentHost = document.querySelector('[data-recent]');
 if (recentHost) import('./shelf.js').then(m => m.mountRecents(recentHost)); // Not awaited: shelf.js imports this module.
 const seasons = document.querySelector('[data-seasons]');
-if (seasons) { const month = new Date().getMonth(); [...seasons.children].sort((a, b) => (Number(a.dataset.month) - month + 12) % 12 - (Number(b.dataset.month) - month + 12) % 12).forEach(c => seasons.append(c)); }
+if (seasons) { const month = new Date().getMonth(); [...seasons.children].sort((a, b) => (Number(a.dataset.month) - month + 12) % 12 - (Number(b.dataset.month) - month + 12) % 12).forEach(c => seasons.append(c)); seasons.scrollLeft = 0; } // Snapping would otherwise follow the card that used to be first.

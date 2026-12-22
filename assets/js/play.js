@@ -14,7 +14,7 @@ const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 export function mountGame(host, gameId, config, { onDone = () => {}, timer = 0, onRestart } = {}) {
   const game = gameById(gameId), cfg = { ...defaults(game), ...config }, random = seeded(cfg.seed ?? newSeed()), items = cleanItems(cfg.items);
   const abort = new AbortController(), on = (target, type, run) => target.addEventListener(type, run, { signal: abort.signal });
-  const stage = el('div', undefined, 'play-stage play-' + game.kind), live = el('p', undefined, 'play-status'); live.setAttribute('role', 'status');
+  const stage = el('div', undefined, 'play-stage'), live = el('p', undefined, 'play-status'); live.setAttribute('role', 'status');
   const bar = el('div', undefined, 'play-bar'), actions = el('div', undefined, 'play-actions'); let interval, done = false; const started = Date.now();
   host.replaceChildren(bar, stage, live, actions);
   const say = text => { live.textContent = text; };

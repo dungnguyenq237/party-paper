@@ -1,4 +1,4 @@
-// Newline-separated "question | answer". Facts checked against reference sources; see CONTENT_GUIDE.md.
+// Newline-separated "question | answer". Stable, general-knowledge facts only; see CONTENT_GUIDE.md.
 export default [
 { s: 'animals', t: 'Animal trivia', h: 'Animal trivia questions and answers', d: '16 animal trivia questions with answers, ready to print. Includes the host answer key and a question everyone gets wrong.', a: 7, p: [2, 30], m: [15, 25], g: ['kids', 'families', 'classroom'], i: `What is the largest animal that has ever lived? | The blue whale
 How many legs does a spider have? | Eight

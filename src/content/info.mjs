@@ -39,7 +39,7 @@ Favorites, recent games and your daily streak are stored in your browser. Drafts
 The makers run in your browser. When you type a guest list into a bingo card, it stays on your device. There are no accounts. The site is paid for by advertising, and printed pages never contain ads.
 
 ## How the content is made
-We write our own templates, questions and rules. Trivia answers are checked before publication, and guides link to a source when they rely on one. Articles are prepared with the help of AI tools and checked by running the games themselves. We do not invent reviews, ratings or experts.
+We write our own templates, questions and rules. We review trivia answers as we write them, but mistakes happen, so check an answer yourself if a prize depends on it. Guides link to a source when they rely on one. Articles are prepared with the help of AI tools and checked by running the games themselves. We do not invent reviews, ratings or experts.
 
 If you find a mistake, [tell us](contact.html) and we will correct it.
 
