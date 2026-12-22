@@ -145,6 +145,7 @@ async function start() {
   if (queued || records.every(r=>{ const el=r.target.nodeType===1?r.target:r.target.parentElement; return el?.closest('.language-control,[data-user-content]'); })) return;
   queued=true;queueMicrotask(()=>{queued=false;refresh();});
  }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder']});
+ refresh(); // Pages that react to the language event above may already have written English text.
  document.documentElement.dataset.i18nReady='true';
 }
 if (typeof document !== 'undefined') void start();

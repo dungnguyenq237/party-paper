@@ -32,3 +32,11 @@ test('first visit: small layout shift and a quick main image', async ({ page, br
   test.skip(browserName !== 'chromium', 'Layout shift entries are Chromium only.'); await page.addInitScript(() => { window.cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
   for (const width of [390, 1280]) for (const p of ['', 'bingo.html', 'games.html', 'guides/sudoku-for-beginners.html', 'packs/christmas.html', 'daily.html']) { await page.setViewportSize({ width, height: 850 }); await go(page, p); await page.waitForTimeout(400); expect(await page.evaluate(() => window.cls), `${p} ${width}`).toBeLessThan(.1); }
 });
+test('no interface text stays English after the first load', async ({ page }) => {
+  const en = Object.values((await import('../assets/i18n/en.json', { with: { type: 'json' } })).default), vi = Object.values((await import('../assets/i18n/vi.json', { with: { type: 'json' } })).default);
+  const patterns = en.filter((text, i) => text !== vi[i]).map(text => '^' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(?:count|[a-z]*)\\\}/g, '[\\d.,:–-]+') + '$');
+  for (const path of ['', 'games.html', 'bingo.html', 'create.html?game=maze', 'play.html', 'daily.html', 'planner.html', 'packs/christmas.html', 'favorites.html', 'templates.html', 'privacy.html']) {
+    await go(page, path + (path.includes('?') ? '&' : '?') + 'lang=vi'); await page.waitForTimeout(250);
+    const left = await page.evaluate(patterns => { const all = patterns.map(p => new RegExp(p)), out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, t = n.data.trim(); if (t && !n.parentElement.closest('script,style,[data-user-content],.language-control,[lang=en]') && all.some(r => r.test(t))) out.push(t); } return out; }, patterns); expect(left, path).toEqual([]);
+  }
+});
