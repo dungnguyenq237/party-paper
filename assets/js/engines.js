@@ -75,7 +75,8 @@ export function crosswordEntries(input) {
   if (new Set(entries.map(e => e.answer)).size !== entries.length) throw new Error('Use each crossword word only once.');
   return entries;
 }
-export function crossword(input, random = Math.random) {
+/** `portrait` turns a wide layout on its side (across becomes down) so squares stay large on phones. */
+export function crossword(input, random = Math.random, { portrait = false } = {}) {
   const entries = crosswordEntries(input); let best = null;
   for (let attempt = 0; attempt < 60; attempt++) {
     const order = attempt === 0 ? [...entries].sort((a, b) => b.answer.length - a.answer.length) : shuffle(entries, random).sort((a, b) => b.answer.length - a.answer.length + (random() - .5) * 4);
@@ -110,6 +111,7 @@ export function crossword(input, random = Math.random) {
   }
   if (best.waiting.length) throw new Error(`No shared letters found for: ${best.waiting.map(e => e.answer).join(', ')}. Change or remove those words.`);
   if (Math.max(best.w, best.h) > 24) throw new Error('This crossword is too wide to print. Use fewer or shorter words.');
+  if (portrait && best.w > best.h) best = { ...best, w: best.h, h: best.w, x0: best.y0, y0: best.x0, grid: new Map([...best.grid].map(([key, letter]) => [key.split(',').reverse().join(','), letter])), placed: best.placed.map(p => ({ ...p, x: p.y, y: p.x, across: !p.across })) };
   const cells = Array.from({ length: best.h }, (_, y) => Array.from({ length: best.w }, (_, x) => best.grid.get(`${x + best.x0},${y + best.y0}`) ?? null));
   const words = best.placed.map(p => ({ ...p, x: p.x - best.x0, y: p.y - best.y0 })).sort((a, b) => a.y - b.y || a.x - b.x);
   const numbers = new Map(); for (const w of words) { const key = w.x + ',' + w.y; if (!numbers.has(key)) numbers.set(key, numbers.size + 1); w.number = numbers.get(key); }

@@ -91,3 +91,10 @@ test('planner respects age, group, time and materials', () => {
   assert.ok(planParty({ age: 8, players: 6, minutes: 60, place: 'indoor', occasion: '', materials: all }).schedule.length >= 3);
   for (const p of planParty({ age: 12, players: 6, minutes: 60, place: 'indoor', occasion: '', materials: [] }).schedule) assert.notEqual(p.game.kind, 'maze');
 });
+
+test('portrait crosswords are never wider than tall and keep every word readable', () => {
+  for (const t of allTemplates.filter(t => t.game === 'crossword')) for (let seed = 1; seed <= 15; seed++) {
+    const cw = crossword(lines(t.items), seeded(seed), { portrait: true }); assert.ok(cw.width <= cw.height);
+    for (const w of cw.words) assert.equal([...w.answer].map((_, i) => cw.cells[w.y + (w.across ? 0 : i)][w.x + (w.across ? i : 0)]).join(''), w.answer);
+  }
+});

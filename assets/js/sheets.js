@@ -119,8 +119,8 @@ export function buildSheets(gameId, config) {
     case 'crossword': {
       const cw = crossword(items, random), clues = el('div', undefined, 'clue-columns');
       for (const across of [true, false]) { const col = el('div'), list = user(el('ul')); col.append(el('h3', across ? 'Across' : 'Down')); cw.words.filter(w => w.across === across).sort((a, b) => a.number - b.number).forEach(w => list.append(el('li', `${w.number}. ${w.clue}`))); col.append(list); if (list.children.length) clues.append(col); }
-      if (cw.words.length > 12) clues.classList.add('dense');
-      add('Use the clues to fill in the grid.', [crosswordGrid(cw), clues]);
+      const grid = crosswordGrid(cw); if (cw.words.length > 12 || cw.words.reduce((n, w) => n + w.clue.length + 6, 0) > 320) { clues.classList.add('dense'); grid.classList.add('dense'); }
+      add('Use the clues to fill in the grid.', [grid, clues]);
       if (cfg.answers) add('Host copy · Keep separate from player sheets.', [crosswordGrid(cw, true)], { answer: true }); break;
     }
     case 'maze': {

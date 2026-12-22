@@ -12,11 +12,14 @@ const audit = page => page.evaluate(async ({ LOOKS }) => {
       for (const c of s.querySelectorAll('.game-entry,.cell,.word-blanks li')) if (c.scrollHeight > c.clientHeight + 3 && getComputedStyle(c).display !== 'inline') bad.push(`${name}: "${c.textContent.slice(0, 40)}" is clipped`); });
   };
   for (const g of games) { for (const look of LOOKS) for (const paper of ['a4', 'letter']) await check(`${g.id}/${look}/${paper}`, g.id, { ...defaults(g), look, paper }); await check(g.id + '/ink', g.id, { ...defaults(g), ink: true });
-    for (const t of await (await fetch(`data/templates/${g.id}.json`)).json()) for (const paper of ['a4', 'letter']) await check(`${t.id}/${paper}`, g.id, { ...defaults(g), title: t.title, items: t.items, ...t.options, paper }); }
+    for (const t of await (await fetch(`data/templates/${g.id}.json`)).json()) for (const paper of ['a4', 'letter']) await check(`${g.id}:${t.id}/${paper}`, g.id, { ...defaults(g), title: t.title, items: t.items, ...t.options, paper }); }
   return { bad, sheets };
 }, { LOOKS });
 test('every game, design, paper size and template fits its sheet', async ({ page }) => {
   await go(page, 'create.html'); await page.emulateMedia({ media: 'print' }); const { bad, sheets } = await audit(page); expect(sheets).toBeGreaterThan(700); expect(bad).toEqual([]);
+});
+test('sheets still fit when the system font is a wide one', async ({ page }) => {
+  await go(page, 'create.html'); await page.emulateMedia({ media: 'print' }); await page.addStyleTag({ content: '.print-sheet{font-family:Verdana,"DejaVu Sans",sans-serif!important}' }); expect((await audit(page)).bad).toEqual([]);
 });
 const pdfInfo = body => { const s = body.toString('latin1'); return { pages: (s.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length, boxes: [...new Set([...s.matchAll(/\/MediaBox\s*\[([^\]]+)\]/g)].map(m => m[1].trim().split(/\s+/).slice(2).map(n => Math.round(+n)).join('×')))] }; };
 for (const [lang, paper, box] of [['en', 'a4', '595×842'], ['en', 'letter', '612×792'], ['ar', 'a4', '595×842'], ['ja', 'a4', '595×842'], ['ta', 'letter', '612×792']]) test(`PDF has one page per sheet: ${lang} ${paper}`, async ({ page, browserName }, info) => {
