@@ -1,6 +1,13 @@
 // Run through the documented CUA Playwright surface; no private browser APIs.
 // Import into cua_repl, pass the active tab, base URL and expected locale catalogs.
 const check = (condition, message) => { if (!condition) throw new Error(message); };
+const adUrl = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4289587558749574';
+function checkAds(scripts, app, context) {
+ if (app !== 'party-paper') return check(scripts.length === 0, context + ': unexpected ads');
+ const [ad] = scripts;
+ check(scripts.length === 1 && ad.src === adUrl && ad.async && ad.crossOrigin === 'anonymous',
+  context + ': expected exactly one configured AdSense loader');
+}
 export async function localeMatrix(tab, base, catalogs, locales, app) {
  await tab.goto(base);
  await tab.playwright.locator('html[data-i18n-ready="true"]').waitFor({state:'attached'});
@@ -19,7 +26,7 @@ export async function localeMatrix(tab, base, catalogs, locales, app) {
    output:document.querySelector('#output')?.textContent,
    label:document.querySelector(app==='subtitle-studio'?'#process':'#generate').textContent.trim().replace(/\s*[→↗]\s*$/,''),
    overflow:document.documentElement.scrollWidth > innerWidth+1,
-   scripts:[...document.scripts].some(s=>s.src.includes('googlesyndication'))
+   scripts:[...document.scripts].filter(s=>s.src.includes('googlesyndication')).map(({src,async,crossOrigin})=>({src,async,crossOrigin}))
   }),{input,app});
   check(actual.lang===locale.code && actual.dir===locale.dir,`${app}/${locale.code}: language/direction`);
   check(actual.value===original,`${app}/${locale.code}: input changed`);
@@ -27,7 +34,7 @@ export async function localeMatrix(tab, base, catalogs, locales, app) {
   const expected=catalogs[locale.code][app==='subtitle-studio'?'k283':'k231'];
   check(actual.label===expected,`${app}/${locale.code}: button not translated (${actual.label})`);
   check(!actual.overflow,`${app}/${locale.code}: horizontal overflow`);
-  check(!actual.scripts,`${app}/${locale.code}: advertising activated`);
+  checkAds(actual.scripts,app,`${app}/${locale.code}`);
   result.push({language:locale.code,pass:true});
  }
  return result;
@@ -74,7 +81,7 @@ export async function partyFlow(tab,base) {
  check(saved==='A toast','switching modes lost bingo draft');
  return {bingo:true,wordSearch:true,answerKey:true,validation:true,drafts:true};
 }
-export async function contentMatrix(tab,base,pages,catalogs,locales){
+export async function contentMatrix(tab,base,pages,catalogs,locales,app='party-paper'){
  const results=[];
  for(const page of pages){
   await tab.goto(base+page+'?lang=en');
@@ -90,12 +97,12 @@ export async function contentMatrix(tab,base,pages,catalogs,locales){
     overflow:document.documentElement.scrollWidth>innerWidth+1,
     htmlH1:document.querySelectorAll('h1').length,
     links:[...document.querySelectorAll('a[href]')].filter(a=>a.origin===location.origin&&!a.hasAttribute('download')&&(/\.html$/.test(a.pathname)||a.pathname.endsWith('/'))).map(a=>a.search),
-    ads:[...document.scripts].some(s=>s.src.includes('googlesyndication'))}));
+    ads:[...document.scripts].filter(s=>s.src.includes('googlesyndication')).map(({src,async,crossOrigin})=>({src,async,crossOrigin}))}));
    check(state.title===catalogs[locale.code][key],`${page}/${locale.code}: title mismatch`);
    check(state.dir===locale.dir,`${page}/${locale.code}: direction mismatch`);
    check(state.htmlH1===1&&!state.overflow,`${page}/${locale.code}: heading/layout`);
    check(!state.canonical.includes('?'),`${page}/${locale.code}: canonical changed`);
-   check(!state.ads,`${page}/${locale.code}: ads activated`);
+   checkAds(state.ads,app,`${page}/${locale.code}`);
    check(state.links.every(search=>new URLSearchParams(search).get('lang')===(locale.code==='en'?null:locale.code)),`${page}/${locale.code}: lost link language`);
    results.push({page,language:locale.code,pass:true});
   }
